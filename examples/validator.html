@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guri Sticker Tools · Validador WebP</title>
+<style>
+:root{color-scheme:light dark;font:16px system-ui;--accent:#15803d}body{max-width:760px;margin:0 auto;padding:40px 20px}h1{font-size:clamp(1.7rem,5vw,2.5rem);line-height:1.1}p{line-height:1.6}main{border:1px solid #8886;border-radius:18px;padding:24px}button,label{font:inherit}label{display:block;margin:16px 0}button{border:0;background:var(--accent);color:white;border-radius:10px;padding:12px 16px;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;border-radius:10px;padding:16px;background:#8881}#status{font-weight:600}a{color:inherit}
+</style>
+</head>
+<body>
+<header><p>GURI STICKER TOOLS · DEMONSTRAÇÃO LOCAL</p><h1>Valide suas figurinhas WebP</h1><p>Verifique tamanho, dimensão, animação e compatibilidade estrutural com as regras do editor. Nenhum arquivo é enviado à internet.</p></header>
+<main>
+<label for="files">Selecione até 30 arquivos .webp</label><input type="file" id="files" accept=".webp,image/webp" multiple>
+<label><input type="checkbox" id="pack"> Validar como pacote (3–30 figurinhas do mesmo tipo)</label><button id="run">Validar arquivos</button>
+<p id="status" role="status">Aguardando arquivos.</p><pre id="output" aria-live="polite"></pre>
+<p><small>A validação lê o contêiner e não decodifica os pixels nem garante aceitação por terceiros. <a href="../README.md">Documentação da biblioteca</a>.</small></p>
+</main>
+<script type="module">
+import {inspectSticker,validateStickerPack,STICKER_LIMITS} from '../src/index.mjs';
+const files=document.querySelector('#files'),output=document.querySelector('#output'),status=document.querySelector('#status'),run=document.querySelector('#run');
+run.onclick=async()=>{
+  const selected=Array.from(files.files);output.textContent='';run.disabled=true;
+  try {
+    if(!selected.length||selected.length>30)throw new Error('Selecione de 1 a 30 arquivos.');
+    if(selected.some(f=>f.size>STICKER_LIMITS.maxAnimatedBytes))throw new Error('Um dos arquivos excede 500.000 bytes.');
+    const bytes=await Promise.all(selected.map(async f=>new Uint8Array(await f.arrayBuffer())));
+    const asPack=document.querySelector('#pack').checked;
+    const result=asPack?validateStickerPack(bytes):{stickers:bytes.map(inspectSticker)};
+    output.textContent=JSON.stringify({...result,files:selected.map(f=>f.name)},null,2);
+    status.textContent='Estrutura aprovada nos testes da biblioteca.';
+  }catch(e){status.textContent=e.message||String(e)}
+  finally{run.disabled=false}
+};
+</script>
+</body>
+</html>

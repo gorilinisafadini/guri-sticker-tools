@@ -1,0 +1,12 @@
+{
+  "name": "guri-sticker-tools",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dependency-free structural validation for WebP stickers and bounded classic ZIP inputs",
+  "type": "module",
+  "license": "MIT",
+  "exports": "./src/index.mjs",
+  "bin": {"guri-sticker-inspect": "./bin/inspect.mjs"},
+  "scripts": {"test": "node --test test/*.test.mjs"},
+  "engines": {"node": ">=18"}
+}
